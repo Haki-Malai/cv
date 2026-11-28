@@ -9,10 +9,21 @@ const sectionTitle =
 const entryTitle = "mb-[0.1rem] text-[2.5rem] leading-[1.2] font-medium print:break-after-avoid";
 const details = "flex flex-col justify-center text-center print:break-after-avoid";
 const paragraph = "mb-3 text-justify";
+const introduction = `${paragraph} px-10 py-4 text-[1.4rem] italic print:mt-4 print:px-4 print:py-0 print:text-left`;
+const accomplishments = "list-disc space-y-2 ps-7";
 const icon = "inline-block h-[1em] bg-current align-[-0.125em] mask-contain mask-center mask-no-repeat";
 const brandIcons = {
   github: "w-[0.969em] mask-[url(@fortawesome/fontawesome-free/svgs/brands/github.svg)]",
   linkedin: "w-[0.875em] mask-[url(@fortawesome/fontawesome-free/svgs/brands/linkedin.svg)]",
+};
+const companyIcons = {
+  Judgmatic: "mask-[url(@fortawesome/fontawesome-free/svgs/solid/balance-scale.svg)]",
+  Roomr: "mask-[url(@fortawesome/fontawesome-free/svgs/solid/couch.svg)]",
+  "Heavi AI": "mask-[url(@fortawesome/fontawesome-free/svgs/solid/truck.svg)]",
+  "Latency Labs": "mask-[url(@fortawesome/fontawesome-free/svgs/solid/microchip.svg)]",
+  Unbound: "mask-[url(@fortawesome/fontawesome-free/svgs/solid/cubes.svg)]",
+  "Redouble AI": "mask-[url(@fortawesome/fontawesome-free/svgs/solid/project-diagram.svg)]",
+  "Phenix Space": "mask-[url(@fortawesome/fontawesome-free/svgs/solid/satellite.svg)]",
 };
 const socialButton = [
   "relative isolate grid size-24 place-items-center rounded-full text-[3rem] text-ink",
@@ -24,15 +35,29 @@ const socialButton = [
   "focus-visible:before:scale-100 focus-visible:before:shadow-[inset_0_0_0_2px_var(--color-paper)]",
 ].join(" ");
 
-function BrandLink({ href, brand, label, className }: {
+function IconLink({ href, iconClass, label, className }: {
   href: string;
-  brand: keyof typeof brandIcons;
+  iconClass: string;
   label: string;
   className?: string;
 }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className={className}>
-      <span className={`${icon} ${brandIcons[brand]}`} aria-hidden="true" />
+      <span className={`${icon} ${iconClass}`} aria-hidden="true" />
+    </a>
+  );
+}
+
+function CompanyLink({ name, url }: { name: "Exponential" | keyof typeof companyIcons; url: string }) {
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${name} (opens in a new tab)`}
+      className="group inline-flex min-h-10 items-center gap-3 no-underline! focus-visible:outline-offset-2">
+      {name === "Exponential" ? (
+        <img className="print:hidden" src="/images/exponential-favicon.png" alt="" width="20" height="20" />
+      ) : (
+        <span className={`${icon} w-[1.25em] text-[1.5rem] print:hidden ${companyIcons[name]}`} aria-hidden="true" />
+      )}
+      <span className="underline-offset-2 group-hover:underline">{name}</span>
     </a>
   );
 }
@@ -63,14 +88,12 @@ function ProjectEntry({ project }: { project: Project }) {
         )}
         {repository && (
           <p className="mb-[0.3rem] font-light print:hidden">
-            <BrandLink href={repository} brand="github" label={`${title} on GitHub`} />
+            <IconLink href={repository} iconClass={brandIcons.github} label={`${title} on GitHub`} />
           </p>
         )}
       </div>
       <div>
-        <p className={`${paragraph} px-10 py-4 text-[1.4rem] italic print:mt-4 print:px-4 print:py-0 print:text-left`}>
-          {quote}
-        </p>
+        <p className={introduction}>{quote}</p>
         <p className={paragraph}>{description}</p>
       </div>
     </article>
@@ -78,6 +101,8 @@ function ProjectEntry({ project }: { project: Project }) {
 }
 
 export default function Resume() {
+  const { exponential } = resume.experience;
+
   return (
     <>
       <header className={`${container} mt-20`}>
@@ -88,8 +113,8 @@ export default function Resume() {
           </div>
           <div className="text-center tablet:text-right print:text-right [&_a]:font-medium [&_p]:mb-[0.3rem]">
             <ul className="mb-8 flex justify-center *:pl-3 tablet:justify-end print:hidden">
-              <li><BrandLink href={resume.github} brand="github" label="GitHub" className={socialButton} /></li>
-              <li><BrandLink href={resume.linkedin} brand="linkedin" label="LinkedIn" className={socialButton} /></li>
+              <li><IconLink href={resume.github} iconClass={brandIcons.github} label="GitHub" className={socialButton} /></li>
+              <li><IconLink href={resume.linkedin} iconClass={brandIcons.linkedin} label="LinkedIn" className={socialButton} /></li>
             </ul>
             <p>Email: <EmailLink /></p>
             <p>Phone: {resume.phone}</p>
@@ -99,15 +124,60 @@ export default function Resume() {
 
       <main aria-label="Content">
         <section className={`${container} mt-12`} aria-labelledby="about">
-          <h3 id="about" className={`${sectionTitle} mb-16 print:mb-8`}>About</h3>
-          <div className={contentRow}>
+          <h3 id="about" className={`${sectionTitle} mb-16 print:mb-8`}>About Me</h3>
+          <div className={`${row} tablet:grid-cols-[290px_1fr]`}>
             <div className="print:hidden">
-              <div className="relative mx-auto mb-8 w-[200px] max-w-full after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_20px_#636161]">
-                <img className="block h-auto w-full rounded-full" src={resume.profileImage} alt={resume.name} width="200" height="200" />
+              <div className="relative mx-auto mb-8 w-[260px] max-w-full after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_20px_#636161]">
+                <img className="block h-auto w-full rounded-full" src={resume.profileImage} alt={resume.name} width="260" height="260" />
               </div>
             </div>
-            <div><p className={paragraph}>{resume.about}</p></div>
+            <div>
+              <p className={paragraph}>
+                {resume.greeting} {resume.about} {resume.employmentNote}{" "}
+                <strong><a href={exponential.url} target="_blank" rel="noopener noreferrer">{exponential.name}</a></strong>.
+              </p>
+            </div>
           </div>
+        </section>
+
+        <section className={`${container} mt-12`} aria-labelledby="experience">
+          <h3 id="experience" className={sectionTitle}>Experience</h3>
+          <article className={`${contentRow} mt-12`}>
+            <div className="mb-6">
+              <h4 className={entryTitle}>
+                <CompanyLink name={exponential.name} url={exponential.url} />
+              </h4>
+              <p className="font-light">{exponential.role}</p>
+              <p className="font-light">{exponential.tenure}</p>
+            </div>
+            <div className="space-y-8">
+              <p className={introduction}>{exponential.summary}</p>
+              <p className="font-medium print:break-after-avoid">{exponential.contributionsTitle}</p>
+              {exponential.companies.map((company) => (
+                <section key={company.url} className="print:break-inside-avoid">
+                  <h5 className="mb-2 text-[1.8rem] font-medium">
+                    <CompanyLink name={company.name} url={company.url} />
+                  </h5>
+                  <ul className={accomplishments}>
+                    {company.accomplishments.map((text) => <li key={text}>{text}</li>)}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </article>
+          {resume.experience.earlierRoles.map((job) => (
+            <article key={job.name} className={`${contentRow} mt-12 border-t border-dashed border-rule pt-8`}>
+              <div className="mb-6 print:break-after-avoid">
+                <h4 className={entryTitle}>{job.name}</h4>
+                <p className="font-light">{job.role}</p>
+                <p className="font-light">{job.tenure}</p>
+                <p className="font-light">{job.location}</p>
+              </div>
+              <ul className={accomplishments}>
+                {job.accomplishments.map((text) => <li key={text}>{text}</li>)}
+              </ul>
+            </article>
+          ))}
         </section>
 
         <section className={`${container} mt-12`} aria-labelledby="education">

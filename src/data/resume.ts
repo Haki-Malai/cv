@@ -121,11 +121,118 @@ export const resume = {
   github: "https://github.com/Haki-Malai",
   linkedin: "https://www.linkedin.com/in/haki-m",
   profileImage: "/images/profile.jpg",
+  greeting: "Hi there, thanks for stopping by!",
+  employmentNote: "Currently happily employed at",
   about: `I’m a software engineer with a curious and analytical mindset who enjoys solving problems, learning new things, and taking on challenges.
     I like finding simple, practical solutions while keeping the bigger picture in mind, balancing long-term thinking with the urgency of the situation.
     I value collaboration and teamwork, and strive to bring creativity, dedication, and a positive attitude to every project.
     I’m always looking for ways to improve, both personally and professionally.
     Outside of work, I enjoy staying active and finding balance through activities that keep both my mind and body engaged.`,
+  experience: {
+    exponential: {
+      name: "Exponential",
+      url: "https://exponential.vc/",
+      role: "Full Stack Developer",
+      tenure: "October 2025 – present",
+      summary: "Exponential is a venture capital firm that invests in early-stage startups. Its engineers work alongside the teams it backs to help them build their products. As a full-stack engineer, I’ve built cloud infrastructure and sign-in flows, developed interactive 3D design tools, and tested how reliably AI assistants handle real tasks. I also regularly advise teams on technical decisions and help them improve how they plan and coordinate their work, including on projects they implement independently.",
+      contributionsTitle: "Selected contributions",
+      companies: [
+        {
+          name: "Judgmatic",
+          url: "https://judgmatic.ai/",
+          accomplishments: [
+            "Built the AWS infrastructure for development, staging, and production. Automated releases with Terraform and GitHub Actions, scaled the API with demand, and added database snapshots before production migrations.",
+            "Owned authentication, including the migration from Auth0 to Amazon Cognito, user invitations, password recovery, and authenticator-app MFA.",
+            "Built the web UI that HR and payroll teams use to review wage-and-hour findings, record decisions in bulk, and manage which findings clients can see.",
+          ],
+        },
+        {
+          name: "Roomr",
+          url: "https://www.roomr.ai/",
+          accomplishments: [
+            "Built a 3D wall editor for interior designers to place openings, apply materials to individual wall regions, and lay out shaker, slat, or tile panelling.",
+            "Added rulers that snap to 3D surfaces, camera orbit controls, and multi-object selection for measuring and editing furnished rooms.",
+            "Implemented AI moodboard generation from design briefs and reference images, with tools to upload images, edit them, and arrange them into layouts.",
+          ],
+        },
+        {
+          name: "Heavi AI",
+          url: "https://heaviai.com/",
+          accomplishments: [
+            "Proposed embedding-based retrieval (RAG) for truck-parts identification, evaluated it against the existing agentic search, and showed the team how it cut token usage and returned answers substantially faster.",
+            "Implemented tool-response replay so engineers could test changes against the same recorded supplier responses across runs.",
+            "Built an evaluation pipeline that turns chat transcripts and expected behaviors into repeatable test cases, grades the assistant’s answers, and reports token usage and estimated cost per run.",
+          ],
+        },
+        {
+          name: "Latency Labs",
+          url: "https://mindcraft.latencylabs.ai/",
+          accomplishments: [
+            "Implemented Temporal workflows that provision GPUs for Mindcraft research campaigns. Built the API and interface for comparing GPU options and estimating compute needs before a run.",
+          ],
+        },
+        {
+          name: "Unbound",
+          url: "https://www.unbound.io/",
+          accomplishments: [
+            "Researched how to generate textured GLB models from reference images in less time and at lower compute cost. Used TRELLIS.2 to test multi-view sampling methods and prototype a texturing workflow guided by an existing mesh.",
+          ],
+        },
+        {
+          name: "Redouble AI",
+          url: "https://redouble.ai/",
+          accomplishments: [
+            "Added expandable steps and a final-result preview to the AI workflow trace viewer so engineers could inspect tool inputs, outputs, and nested calls in context.",
+          ],
+        },
+        {
+          name: "Phenix Space",
+          url: "https://phenixspace.ai/",
+          accomplishments: [
+            "Built a satellite rendezvous simulation view with mission playback, ground tracks, and orbital overlays so users could follow the satellites through each phase.",
+          ],
+        },
+      ],
+    },
+    earlierRoles: [
+      {
+        name: "Gaspar AI",
+        role: "Full Stack Developer",
+        location: "Athens, Greece",
+        tenure: "September 2024 – October 2025",
+        accomplishments: [
+          "Built real-time chat with Django Channels and WebSockets so customers could talk to Gaspar’s bot directly on the website. Rebuilt the Angular frontend in React and TypeScript, with React Query caching and live updates.",
+          "Configured Kubernetes deployments across multiple subdomains so the team could roll out the new frontend gradually.",
+          "Built an in-house knowledge base backed by Amazon S3 and added password sign-in, account recovery, and first-time user flows alongside OAuth2.",
+          "Integrated ticketing, identity, email, and storage services. Built API clients and webhook handlers that accounted for pagination, retries, rate limits, and duplicate requests.",
+          "Handled on-call incidents across the web app, API, and background workers. Used Sentry and Grafana to diagnose failures, coordinated fixes or rollbacks, and verified recovery.",
+        ],
+      },
+      {
+        name: "Hakra LTD",
+        role: "Full Stack Developer",
+        location: "Remote",
+        tenure: "May 2022 – September 2024",
+        accomplishments: [
+          "Led the Coinseats frontend redesign. Internal analytics showed a 27% increase in organic traffic and a 14% increase in user engagement.",
+          "Led development of the Section Mapper MVP, which used natural language processing to match data across ticketing platforms. Refactored pricing algorithms and added features to the team’s manual pricing tool.",
+          "Launched TicketParser, a Flask and React application for matching tickets to events and synchronizing inventory. It reduced manual ticket parsing time by more than 90%.",
+          "Built email alerts for ticket availability and price changes with Node.js, Express, and MongoDB. Automated deployments to AWS ECS and S3 with GitHub Actions, shortening release times and supporting 99.9% uptime.",
+        ],
+      },
+      {
+        name: "Concise Technologies LTD",
+        role: "Full Stack Developer",
+        location: "Remote",
+        tenure: "April 2021 – May 2022",
+        accomplishments: [
+          "Built interactive scientific calculators in JavaScript, HTML, and CSS, and developed and maintained web applications and services with React, Node.js, and MongoDB.",
+          "Prototyped a real-time chat application with React Native, Node.js, a NoSQL database, and WebSockets.",
+          "Wrote Python scripts to automate repetitive tasks for the team.",
+        ],
+      },
+    ],
+  } as const,
   education: {
     institution: "Ionian University",
     degree: "BA in Informatics",
