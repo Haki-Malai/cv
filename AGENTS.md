@@ -17,11 +17,11 @@ There is no unit test suite. CI (`.github/workflows/ci-workflow.yml`) runs `type
 
 ## Architecture
 
-**React runs only at build time.** There is no client entry script and no hydration. The `render-cv` plugin in `vite.config.ts` hooks `transformIndexHtml` (`order: "pre"`) and replaces three placeholder comments in `index.html` with `renderToStaticMarkup` output:
+**React runs only at build time.** The `render-cv` plugin in `vite.config.ts` hooks `transformIndexHtml` (`order: "pre"`) and fills three placeholders in `index.html`. It uses `renderToStaticMarkup` for the two React components.
 
-- `<!--cv-metadata-->` → `src/Metadata.tsx` (title, OG/Twitter tags, canonical URL, JSON-LD, and the GTM loader in production builds only)
-- `<!--cv-noscript-->` → GTM `<noscript>` iframe in production builds only
+- `<!--cv-metadata-->` → `src/Metadata.tsx` (title, OG/Twitter tags, canonical URL, and JSON-LD)
 - `<!--cv-resume-->` → `src/Resume.tsx`
+- `<!--cv-analytics-->` → inline `src/analytics.js` and a `<noscript>` pixel after the CV, only in production builds
 
 Components therefore cannot use state, effects, or event handlers; anything interactive needs plain HTML/CSS. The site must keep working with JavaScript disabled. Because rendering happens before Vite processes assets, references in the rendered markup (images, the stylesheet) still go through Vite's asset pipeline.
 
@@ -41,7 +41,7 @@ Components therefore cannot use state, effects, or event handlers; anything inte
 `scripts/check-site.mjs` parses `dist/index.html` and fails when any of these changes:
 - The canonical URL and the JSON-LD `url` must be `https://hakimalai.com/`.
 - Section ids `about`, `education`, `projects`, and `hobbies-and-interests` must exist, and all ids must be unique. Project `id` values in `resume.ts` become heading ids.
-- Production GTM markup must be present, so the check fails against a dev or non-production build.
+- The production HTML must include the inline beacon and its `/t.gif?nojs=1` fallback. The built `/t.gif` must be a 1×1 GIF.
 - Every `<img>` and `<link>` asset, and every `url()` in the built CSS, must resolve to a local file in `dist/`; external assets are rejected.
 - The CSS must contain `@media print` and a 768px min-width breakpoint.
 - The built PDF must be byte-identical to `public/pdf/haki-malai-resume.pdf`.

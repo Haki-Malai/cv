@@ -20,6 +20,7 @@ const projects: Project[] = [
       label: "Play in browser",
       icon: "gamepad",
     },
+    repository: "https://github.com/Haki-Malai/PACKETLOSS",
     quote: "A network-themed browser maze arcade game that grew out of my earlier Pac-Man project.",
     description: `PACKETLOSS is built with TypeScript, Three.js, Vite, and React, with desktop and mobile controls.
       Players recover data bits, evade enemies, and use power cores, portals, and weapons to navigate the maze.
@@ -29,10 +30,7 @@ const projects: Project[] = [
   {
     id: "secure-waypoint",
     title: "secure-waypoint",
-    link: {
-      url: "https://github.com/Haki-Malai/secure-waypoint",
-      label: "GitHub Repository",
-    },
+    repository: "https://github.com/Haki-Malai/secure-waypoint",
     quote: "A clean, modular FastAPI backend for authentication and user management.",
     description: `I built secure-waypoint with separate API, controller, and repository layers to keep request handling, business logic, and database access organized.
       It includes JWT access and refresh tokens, bcrypt password hashing, and role-based access control for users, moderators, and administrators.
@@ -102,10 +100,7 @@ const projects: Project[] = [
   {
     id: "javascript-games",
     title: "JavaScript Games",
-    link: {
-      url: "https://github.com/Haki-Malai/Games",
-      label: "GitHub Repository",
-    },
+    repository: "https://github.com/Haki-Malai/Games",
     quote: "Early projects built primarily to learn and experiment with web technologies.",
     description: `I built this collection roughly 6–7 years ago to learn HTML, CSS, and JavaScript through hands-on projects.
       It includes adaptations of Tetris, Pac-Man, SudokuX, and Hyper Sudoku, with much of the artwork created by me.
@@ -119,6 +114,7 @@ export const resume = {
   email: "hakimalai@outlook.com",
   phone: "(+30) 6955065511",
   github: "https://github.com/Haki-Malai",
+  repositoryLabel: "Repository",
   linkedin: "https://www.linkedin.com/in/haki-m",
   profileImage: "/images/profile.jpg",
   greeting: "Hi there, thanks for stopping by!",
@@ -126,8 +122,10 @@ export const resume = {
   about: `I’m a software engineer with a curious and analytical mindset who enjoys solving problems, learning new things, and taking on challenges.
     I like finding simple, practical solutions while keeping the bigger picture in mind, balancing long-term thinking with the urgency of the situation.
     I value collaboration and teamwork, and strive to bring creativity, dedication, and a positive attitude to every project.
-    I’m always looking for ways to improve, both personally and professionally.
-    Outside of work, I enjoy staying active and finding balance through activities that keep both my mind and body engaged.`,
+    I’m always looking for ways to improve, both personally and professionally.`,
+  outsideOfWork: `Outside of work, I love socializing and staying active. I practice martial arts and meditate, and lately I’ve been especially fond of long walks.
+    I also enjoy traveling and learning new languages.
+    When I want to unwind, I like watching movies, reading fantasy novels, or playing chess.`,
   experience: {
     exponential: {
       name: "Exponential",
@@ -135,7 +133,7 @@ export const resume = {
       role: "Full Stack Developer",
       tenure: "October 2025 – present",
       summary: "Exponential is a venture capital firm that invests in early-stage startups. Its engineers work alongside the teams it backs to help them build their products. As a full-stack engineer, I’ve built cloud infrastructure and sign-in flows, developed interactive 3D design tools, and tested how reliably AI assistants handle real tasks. I also regularly advise teams on technical decisions and help them improve how they plan and coordinate their work, including on projects they implement independently.",
-      contributionsTitle: "Selected contributions",
+      contributionsTitle: "Here are some of my contributions to these startups:",
       companies: [
         {
           name: "Judgmatic",
@@ -166,7 +164,7 @@ export const resume = {
         },
         {
           name: "Latency Labs",
-          url: "https://mindcraft.latencylabs.ai/",
+          url: "https://latencylabs.ai/",
           accomplishments: [
             "Implemented Temporal workflows that provision GPUs for Mindcraft research campaigns. Built the API and interface for comparing GPU options and estimating compute needs before a run.",
           ],

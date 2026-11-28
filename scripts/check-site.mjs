@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { Script } from "node:vm";
 import { parse } from "parse5";
 
 const html = readFileSync("dist/index.html", "utf8");
-const page = [...elements(parse(html))];
+const page = [...elements(parse(html, { scriptingEnabled: false }))];
 const site = "https://hakimalai.com";
 
 /**
@@ -53,8 +54,25 @@ for (const id of ["about", "education", "projects", "hobbies-and-interests"]) {
 
 const structuredData = page.find((node) => attr(node, "type") === "application/ld+json");
 assert.equal(JSON.parse(structuredData.childNodes[0].value).url, site + "/");
-assert.ok(html.includes("www.googletagmanager.com/gtm.js?id="), "Missing production analytics");
-assert.ok(html.includes("www.googletagmanager.com/ns.html?id="), "Missing analytics fallback");
+assert.doesNotMatch(html, /googletagmanager\.com|\bGTM-[A-Z0-9]+\b|\bdataLayer\b/i, "Unexpected GTM markup");
+
+const beacons = page
+  .filter((node) => node.tagName === "script" && !attr(node, "src") && !attr(node, "type"))
+  .map((node) => node.childNodes[0]?.value ?? "")
+  .filter((source) => source.includes("/t.gif?"));
+assert.equal(beacons.length, 1, "Expected one inline production beacon");
+new Script(beacons[0], { filename: "analytics.js" });
+assert.match(beacons[0], /\bfetch\s*\(/, "Missing pixel request");
+assert.doesNotMatch(beacons[0], /\bsendBeacon\b/, "Analytics must use GET requests");
+
+const fallbackSrc = "/t.gif?nojs=1";
+const pixels = page.filter((node) => node.tagName === "img" && attr(node, "src") === fallbackSrc);
+assert.equal(pixels.length, 1, "Expected one analytics fallback pixel");
+assert.equal(pixels[0].parentNode.tagName, "noscript", "Fallback pixel must be inside noscript");
+const pixel = readFileSync(assetPath(fallbackSrc, site));
+assert.match(pixel.toString("ascii", 0, 6), /^GIF8[79]a$/, "Expected a GIF tracking pixel");
+assert.equal(pixel.readUInt16LE(6), 1, "Tracking pixel width must be 1");
+assert.equal(pixel.readUInt16LE(8), 1, "Tracking pixel height must be 1");
 
 for (const node of page.filter((item) => item.tagName === "img")) assetPath(attr(node, "src"), site);
 const resources = page.filter((item) => item.tagName === "link" && attr(item, "rel") !== "canonical");
@@ -74,4 +92,4 @@ for (const node of resources) {
 
 const pdf = "/pdf/haki-malai-resume.pdf";
 assert.deepEqual(readFileSync(assetPath(pdf, site)), readFileSync(join("public", pdf)));
-console.log("Verified static CV content, metadata, production analytics, asset references, print CSS, and PDF.");
+console.log("Verified static CV content, metadata, production beacon and fallback, asset references, print CSS, and PDF.");

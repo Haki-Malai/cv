@@ -7,6 +7,7 @@ const contentRow = `${row} tablet:grid-cols-[1fr_2fr] desktop:grid-cols-[1fr_3fr
 const sectionTitle =
   "border-b-2 border-dashed border-rule pb-4 text-center text-[3rem] leading-[1.2] font-light print:break-after-avoid";
 const entryTitle = "mb-[0.1rem] text-[2.5rem] leading-[1.2] font-medium print:break-after-avoid";
+const projectLinkText = "text-[1.5rem] font-light italic";
 const details = "flex flex-col justify-center text-center print:break-after-avoid";
 const paragraph = "mb-3 text-justify";
 const introduction = `${paragraph} px-10 py-4 text-[1.4rem] italic print:mt-4 print:px-4 print:py-0 print:text-left`;
@@ -35,15 +36,17 @@ const socialButton = [
   "focus-visible:before:scale-100 focus-visible:before:shadow-[inset_0_0_0_2px_var(--color-paper)]",
 ].join(" ");
 
-function IconLink({ href, iconClass, label, className }: {
+function IconLink({ href, iconClass, label, text, className }: {
   href: string;
   iconClass: string;
   label: string;
+  text?: string;
   className?: string;
 }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className={className}>
       <span className={`${icon} ${iconClass}`} aria-hidden="true" />
+      {text}
     </a>
   );
 }
@@ -74,7 +77,7 @@ function ProjectEntry({ project }: { project: Project }) {
       <div className={`${details} mb-8 tablet:text-left print:text-left`}>
         <h4 id={id} className={entryTitle}>{title}</h4>
         {link && (
-          <a className="text-[1.5rem] font-light italic" href={link.url} target="_blank" rel="noopener noreferrer">
+          <a className={projectLinkText} href={link.url} target="_blank" rel="noopener noreferrer">
             {link.icon && (
               <>
                 <span
@@ -87,8 +90,14 @@ function ProjectEntry({ project }: { project: Project }) {
           </a>
         )}
         {repository && (
-          <p className="mb-[0.3rem] font-light print:hidden">
-            <IconLink href={repository} iconClass={brandIcons.github} label={`${title} on GitHub`} />
+          <p className="mb-[0.3rem]">
+            <IconLink
+              href={repository}
+              iconClass={brandIcons.github}
+              label={`${resume.repositoryLabel} for ${title} on GitHub`}
+              text={resume.repositoryLabel}
+              className={`${projectLinkText} inline-flex items-center gap-2`}
+            />
           </p>
         )}
       </div>
@@ -125,17 +134,16 @@ export default function Resume() {
       <main aria-label="Content">
         <section className={`${container} mt-12`} aria-labelledby="about">
           <h3 id="about" className={`${sectionTitle} mb-16 print:mb-8`}>About Me</h3>
-          <div className={`${row} tablet:grid-cols-[290px_1fr]`}>
-            <div className="print:hidden">
-              <div className="relative mx-auto mb-8 w-[260px] max-w-full after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_20px_#636161]">
-                <img className="block h-auto w-full rounded-full" src={resume.profileImage} alt={resume.name} width="260" height="260" />
-              </div>
+          <div className="flow-root">
+            <div className="relative mx-auto mb-[18px] w-[320px] max-w-full after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_20px_#636161] tablet:float-left tablet:mx-0 tablet:mt-[6px] tablet:mr-[14px] tablet:mb-0 tablet:[shape-outside:circle(50%)_border-box] tablet:[shape-margin:14px] desktop:mt-0 print:hidden">
+              <img className="block h-auto w-full rounded-full" src={resume.profileImage} alt={resume.name} width="320" height="320" />
             </div>
-            <div>
-              <p className={paragraph}>
+            <div className="about-copy space-y-3 text-justify text-[1.7rem]">
+              <p>
                 {resume.greeting} {resume.about} {resume.employmentNote}{" "}
                 <strong><a href={exponential.url} target="_blank" rel="noopener noreferrer">{exponential.name}</a></strong>.
               </p>
+              <p>{resume.outsideOfWork}</p>
             </div>
           </div>
         </section>
@@ -152,7 +160,7 @@ export default function Resume() {
             </div>
             <div className="space-y-8">
               <p className={introduction}>{exponential.summary}</p>
-              <p className="font-medium print:break-after-avoid">{exponential.contributionsTitle}</p>
+              <p className="text-[2rem] font-medium print:break-after-avoid">{exponential.contributionsTitle}</p>
               {exponential.companies.map((company) => (
                 <section key={company.url} className="print:break-inside-avoid">
                   <h5 className="mb-2 text-[1.8rem] font-medium">

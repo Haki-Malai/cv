@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { defineConfig } from "vite";
-import Metadata, { tagManagerId } from "./src/Metadata.tsx";
+import Metadata from "./src/Metadata.tsx";
 import Resume from "./src/Resume.tsx";
 
 const localPort = 20200;
@@ -22,13 +23,14 @@ export default defineConfig(({ command, mode }) => {
          * @returns The document for the current build mode.
          */
         handler(html) {
-          const fallback = production
-            ? `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${tagManagerId}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>`
+          const analytics = production
+            ? `<script>${readFileSync(new URL("./src/analytics.js", import.meta.url), "utf8")}</script>
+    <noscript><img src="/t.gif?nojs=1" width="1" height="1" alt="" hidden referrerpolicy="no-referrer"></noscript>`
             : "";
           return html
-            .replace("<!--cv-metadata-->", () => renderToStaticMarkup(createElement(Metadata, { production })))
-            .replace("<!--cv-noscript-->", fallback)
-            .replace("<!--cv-resume-->", () => renderToStaticMarkup(createElement(Resume)));
+            .replace("<!--cv-metadata-->", () => renderToStaticMarkup(createElement(Metadata)))
+            .replace("<!--cv-resume-->", () => renderToStaticMarkup(createElement(Resume)))
+            .replace("<!--cv-analytics-->", () => analytics);
         },
       },
     }],

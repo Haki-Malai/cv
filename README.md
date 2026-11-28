@@ -19,7 +19,18 @@ pnpm build
 pnpm check:site
 ```
 
-The production build writes to `dist/` and includes Google Tag Manager. Local development omits analytics. Use `pnpm preview` to serve the built artifact locally.
+The production build writes to `dist/`. Use `pnpm preview` to serve the built artifact locally.
+
+## Analytics
+
+Only production builds inline `src/analytics.js`. Each event is a same-origin GET to `/t.gif` with the page `path` and a random `view_id` held in memory for that document. The beacon uses no cookies or browser storage. With JavaScript disabled, the browser requests `/t.gif?nojs=1`.
+
+| Event | Additional query parameters |
+| --- | --- |
+| `view` | `referrer` from `document.referrer`, incoming `utm_*` tags, `viewport` and `screen` as `widthxheight`, `lang`, `tz`, and `scheme`. |
+| `engagement` | Cumulative foreground time in `visible_ms`, deepest visible page percentage in `max_scroll_pct`, and comma-separated section IDs in `sections`. Each snapshot closes a visible interval. Use the maximum duration and depth per `view_id` for reporting. |
+| `outbound` | `target` contains the external origin and path, or `mailto:` for an email link. |
+| `print` | Records the opening of print or print preview. |
 
 ## Deployment
 

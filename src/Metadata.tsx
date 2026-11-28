@@ -1,9 +1,8 @@
 import { resume } from "./data/resume.ts";
 
 const canonicalUrl = "https://hakimalai.com/";
-export const tagManagerId = "GTM-W65D5C8Z";
 
-export default function Metadata({ production }: { production: boolean }) {
+export default function Metadata() {
   const description = resume.about.split("\n")[0].trim();
   const website = {
     "@context": "https://schema.org",
@@ -28,14 +27,6 @@ export default function Metadata({ production }: { production: boolean }) {
       <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={resume.title} />
       <script type="application/ld+json">{JSON.stringify(website)}</script>
-      {production && (
-        <script>{`window.dataLayer = window.dataLayer || [];
-window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
-const gtm = document.createElement('script');
-gtm.async = true;
-gtm.src = 'https://www.googletagmanager.com/gtm.js?id=${tagManagerId}';
-document.head.appendChild(gtm);`}</script>
-      )}
     </>
   );
 }

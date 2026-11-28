@@ -21,3 +21,13 @@
 @custom-variant tablet (@media screen and (min-width: 768px));
 @custom-variant desktop (@media screen and (min-width: 992px));
 @custom-variant wide (@media screen and (min-width: 1200px));
+
+/* Center the wrapped line block on the 320px portrait at the CV's fixed column widths. */
+.about-copy {
+  @variant desktop {
+    padding-block-start: max(0px, calc((320px - 9lh) / 2));
+  }
+  @variant wide {
+    padding-block-start: max(0px, calc((320px - 7lh) / 2));
+  }
+}
