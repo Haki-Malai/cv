@@ -1,0 +1,23 @@
+@import "tailwindcss" source(none);
+@import "@fontsource/roboto/latin-300.css";
+@import "@fontsource/roboto/latin-400.css";
+@import "@fontsource/roboto/latin-500.css";
+@import "@fontsource/roboto/latin-300-italic.css";
+@import "@fontsource/roboto/latin-400-italic.css";
+
+@source "../../index.html";
+@source "../";
+
+/*! Adapted from modern-resume-theme, copyright (c) 2018 James Grant, MIT License. */
+@theme {
+  --font-resume: Roboto, sans-serif;
+  --font-resume--font-feature-settings: "kern", "liga", "pnum";
+  --color-ink: #222;
+  --color-paper: #e6e6e6;
+  --color-rule: #ccc;
+}
+
+/* Keep the screen grid independent of the printed page width. */
+@custom-variant tablet (@media screen and (min-width: 768px));
+@custom-variant desktop (@media screen and (min-width: 992px));
+@custom-variant wide (@media screen and (min-width: 1200px));

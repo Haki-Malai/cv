@@ -1,146 +1,94 @@
-name: CI workflow
+name: CV
 
 on:
-  push:
-    branches: [ master ]
   pull_request:
-    branches: [ master ]
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build-test:
-    name: Build and Test
+  build:
+    name: Check and build
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
-    - name: Set up Ruby
-    # To automatically get bug fixes and new Ruby versions for ruby/setup-ruby,
-    # change this to (see https://github.com/ruby/setup-ruby#versioning):
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: 2.6
-    - uses: actions/cache@v2
-      with:
-        path: vendor/bundle
-        key: ${{ runner.os }}-gems-${{ hashFiles('**/Gemfile.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-gems-
-    - name: Install dependencies
-      run: |
-        bundle config path vendor/bundle
-        bundle install --jobs 4 --retry 3
-    - name: Built test sites
-      run: |
-        bundle exec jekyll build --config _test/_config-version-1.yml --destination ./_test-site-1
-        bundle exec jekyll build --config _test/_config-version-2.yml --destination ./_test-site-2
-    - name: Run tests
-      run: |
-        bundle exec htmlproofer ./_test-site-1 --disable-external
-        bundle exec htmlproofer ./_test-site-2 --disable-external
-
-  ci-skip:
-    runs-on: ubuntu-latest
-    outputs:
-      skip: ${{ steps.ci-skip-step.outputs.ci-skip }}
-    steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - id: ci-skip-step
-        uses: mstachniuk/ci-skip@v1
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          commit-filter: '[skip ci]'
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm check:site
+      - name: Record the revision in the checked site
+        run: jq -n --arg sha "$GITHUB_SHA" '{sha:$sha,stage:"prod"}' > dist/deployment.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cv-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
-  bump-version-deploy:
-    name: Bump Version and Deploy
+  deploy:
+    name: Publish to AWS
+    needs: build
+    if: github.repository == 'Haki-Malai/cv' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    needs: [ build-test, ci-skip ]
-    if: github.ref == 'refs/heads/master' && github.repository_owner == 'sproogen' && needs.ci-skip.outputs.skip == 'false'
+    environment:
+      name: prod
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: cv-production
+      queue: max
     steps:
-    - uses: actions/checkout@v2
-      with:
-        fetch-depth: 0
-        token: ${{ secrets.ADMIN_TOKEN }}
-    - name: Set up Ruby
-    # To automatically get bug fixes and new Ruby versions for ruby/setup-ruby,
-    # change this to (see https://github.com/ruby/setup-ruby#versioning):
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: 2.6
-    - uses: actions/cache@v2
-      with:
-        path: vendor/bundle
-        key: ${{ runner.os }}-gems-${{ hashFiles('**/Gemfile.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-gems-
-    - name: Install dependencies
-      run: |
-        bundle config path vendor/bundle
-        bundle install --jobs 4 --retry 3
-    - name: Install gem-release
-      run: gem install gem-release
-    - name: Set git config
-      run: |
-        git config user.name github-actions
-        git config user.email github-actions@github.com
-    - name: Initialize workflow variables
-      id: vars
-      run: |
-        CURRENT_VERSION=$(gem bump --pretend --no-commit | awk '{ print $3 }')
-        echo ::set-output name=CURRENT_VERSION::${CURRENT_VERSION}
-        unset HAS_TAG
-        if [ -n "$(git tag -l v$CURRENT_VERSION)" ]; then HAS_TAG='true'; fi
-        echo ::set-output name=HAS_TAG::${HAS_TAG}
-    - name: Bump version if not manually bumped
-      if: steps.vars.outputs.HAS_TAG
-      run: |
-        gem bump --skip-ci
-        NEW_VERSION=$(gem bump --pretend --no-commit | awk '{ print $3 }')
-        sed -i -e "s/modern-resume-theme (${{ steps.vars.outputs.CURRENT_VERSION }})/modern-resume-theme (${NEW_VERSION})/g" ./Gemfile.lock
-        git add Gemfile.lock
-        git commit --amend --no-edit
-    - name: Tag latest version
-      run: gem tag --no-push
-    - run: git push origin HEAD:${{ github.ref }} --tags
-    - name: Build Gem
-      run: gem build modern-resume-theme.gemspec
-    - name: Get Release Version
-      id: release_version
-      run: |
-        RELEASE_VERSION=$(gem bump --pretend --no-commit | awk '{ print $3 }')
-        echo ::set-output name=RELEASE_VERSION::${RELEASE_VERSION}
-    - name: Create Release
-      id: create_release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: v${{ steps.release_version.outputs.RELEASE_VERSION }}
-        release_name: v${{ steps.release_version.outputs.RELEASE_VERSION }}
-        draft: false
-        prerelease: false
-    - name: Upload Release Asset
-      id: upload-release-asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./modern-resume-theme-${{ steps.release_version.outputs.RELEASE_VERSION }}.gem
-        asset_name: modern-resume-theme-${{ steps.release_version.outputs.RELEASE_VERSION }}.gem
-        asset_content_type: application/octet-stream
-    - name: Create gem credentials
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        RUBYGEMS_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
-      run: |
-        cat << EOF > ~/.gem/credentials
-        ---
-        :github: Bearer ${GITHUB_TOKEN}
-        :rubygems_api_key: ${RUBYGEMS_API_KEY}
-        EOF
-
-        chmod 0600 ~/.gem/credentials
-    - name: Publish Gem to GitHub Packages
-      run: gem push --key github --host https://rubygems.pkg.github.com/sproogen modern-resume-theme-${{ steps.release_version.outputs.RELEASE_VERSION }}.gem
-    - name: Publish Gem to Rubygems
-      run: gem push modern-resume-theme-${{ steps.release_version.outputs.RELEASE_VERSION }}.gem
+      - name: Check the current production revision
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping superseded revision $GITHUB_SHA"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.revision.outputs.current == 'true'
+        with:
+          name: cv-${{ github.sha }}
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: steps.revision.outputs.current == 'true'
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Publish and verify the checked artifact
+        if: steps.revision.outputs.current == 'true'
+        env:
+          BUCKET: ${{ vars.S3_BUCKET }}
+          DISTRIBUTION: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          jq -e --arg sha "$GITHUB_SHA" '.sha == $sha and .stage == "prod"' dist/deployment.json
+          aws s3 cp dist/ "s3://$BUCKET/" --recursive --exclude index.html --exclude deployment.json \
+            --cache-control 'public,max-age=300' --only-show-errors
+          aws s3 cp dist/index.html "s3://$BUCKET/index.html" --content-type 'text/html; charset=utf-8' --cache-control no-cache
+          aws s3 cp dist/deployment.json "s3://$BUCKET/deployment.json" --content-type application/json --cache-control no-cache
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$invalidation"
+          host=$(aws cloudfront get-distribution --id "$DISTRIBUTION" --query Distribution.DomainName --output text)
+          curl -fsS "https://$host/" | cmp dist/index.html -
+          curl -fsS "https://$host/deployment.json" | cmp dist/deployment.json -
