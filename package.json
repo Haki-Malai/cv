@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
+    "pdf:build": "node scripts/pdf/build.ts",
+    "pdf:check": "node scripts/pdf/check.ts",
     "build": "vite build",
     "preview": "vite preview",
     "check:site": "node scripts/check-site.mjs"

@@ -1,4 +1,5 @@
 import { resume, type Project } from "./data/resume.ts";
+import { formatTenure, textFor } from "./data/resume-format.ts";
 
 const container =
   "mx-auto px-[15px] tablet:w-[750px] desktop:w-[970px] wide:w-[1170px] print:mt-8";
@@ -156,10 +157,10 @@ export default function Resume() {
                 <CompanyLink name={exponential.name} url={exponential.url} />
               </h4>
               <p className="font-light">{exponential.role}</p>
-              <p className="font-light">{exponential.tenure}</p>
+              <p className="font-light">{formatTenure(exponential.tenure, "web")}</p>
             </div>
             <div className="space-y-8">
-              <p className={introduction}>{exponential.summary}</p>
+              <p className={introduction}>{exponential.summary.web}</p>
               <p className="text-[2rem] font-medium print:break-after-avoid">{exponential.contributionsTitle}</p>
               {exponential.companies.map((company) => (
                 <section key={company.url} className="print:break-inside-avoid">
@@ -167,7 +168,7 @@ export default function Resume() {
                     <CompanyLink name={company.name} url={company.url} />
                   </h5>
                   <ul className={accomplishments}>
-                    {company.accomplishments.map((text) => <li key={text}>{text}</li>)}
+                    {textFor(company.accomplishments, "web").map((text) => <li key={text}>{text}</li>)}
                   </ul>
                 </section>
               ))}
@@ -178,11 +179,11 @@ export default function Resume() {
               <div className="mb-6 print:break-after-avoid">
                 <h4 className={entryTitle}>{job.name}</h4>
                 <p className="font-light">{job.role}</p>
-                <p className="font-light">{job.tenure}</p>
+                <p className="font-light">{formatTenure(job.tenure, "web")}</p>
                 <p className="font-light">{job.location}</p>
               </div>
               <ul className={accomplishments}>
-                {job.accomplishments.map((text) => <li key={text}>{text}</li>)}
+                {textFor(job.accomplishments, "web").map((text) => <li key={text}>{text}</li>)}
               </ul>
             </article>
           ))}
@@ -196,7 +197,7 @@ export default function Resume() {
               <p><strong className="font-medium">{resume.education.degree}</strong></p>
               <p>{resume.education.year}</p>
             </div>
-            {resume.education.paragraphs.map((text) => <p key={text} className={paragraph}>{text}</p>)}
+            {textFor(resume.education.paragraphs, "web").map((text) => <p key={text} className={paragraph}>{text}</p>)}
           </div>
         </section>
 
@@ -214,6 +215,10 @@ export default function Resume() {
 
       <footer className={`${container} mt-40 text-center font-light italic`}>
         <p className="mb-3">{resume.name} - <EmailLink />&nbsp;- {resume.references}</p>
+        <p id="fun-fact" className="mt-6 mb-8 font-normal not-italic">
+          <strong>Fun fact</strong>{" · "}
+          {resume.funFacts.map((fact, index) => <span key={fact} hidden={index !== 0}>{fact}</span>)}
+        </p>
       </footer>
     </>
   );

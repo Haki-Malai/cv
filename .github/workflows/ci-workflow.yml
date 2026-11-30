@@ -25,10 +25,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - name: Install PDF inspection tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          python3 -m venv "$RUNNER_TEMP/pdf-check"
+          "$RUNNER_TEMP/pdf-check/bin/pip" install pypdf==6.10.0
+          echo "$RUNNER_TEMP/pdf-check/bin" >> "$GITHUB_PATH"
+      - run: pnpm pdf:build
+      - run: pnpm pdf:check
       - run: pnpm build
       - run: pnpm check:site
+      - name: Prepare the PDF commit locally
+        if: github.repository == 'Haki-Malai/cv' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: bash scripts/commit-resume-pdf.sh --prepare
       - name: Record the revision in the checked site
-        run: jq -n --arg sha "$GITHUB_SHA" '{sha:$sha,stage:"prod"}' > dist/deployment.json
+        run: jq -n --arg sha "$(git rev-parse HEAD)" '{sha:$sha,stage:"prod"}' > dist/deployment.json
       - uses: actions/upload-artifact@v4
         with:
           name: cv-${{ github.sha }}
@@ -37,11 +49,34 @@ jobs:
           overwrite: true
           retention-days: 7
 
-  deploy:
-    name: Publish to AWS
+  sync_pdf:
+    name: Commit the checked résumé
     needs: build
     if: github.repository == 'Haki-Malai/cv' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.revision.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: cv-${{ github.sha }}
+          path: dist
+      - name: Record the publishable revision
+        id: revision
+        run: bash scripts/commit-resume-pdf.sh --publish
+
+  deploy:
+    name: Publish to AWS
+    needs: sync_pdf
+    if: needs.sync_pdf.outputs.sha != ''
+    runs-on: ubuntu-latest
+    env:
+      SITE_SHA: ${{ needs.sync_pdf.outputs.sha }}
     environment:
       name: prod
       url: ${{ vars.SITE_URL }}
@@ -59,10 +94,10 @@ jobs:
         run: |
           set -euo pipefail
           latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+          if [[ "$latest" == "$SITE_SHA" ]]; then
             echo 'current=true' >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Skipping superseded revision $GITHUB_SHA"
+            echo "::notice::Skipping superseded revision $SITE_SHA"
           fi
       - uses: actions/download-artifact@v4
         if: steps.revision.outputs.current == 'true'
@@ -82,7 +117,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s dist/index.html
-          jq -e --arg sha "$GITHUB_SHA" '.sha == $sha and .stage == "prod"' dist/deployment.json
+          jq -e --arg sha "$SITE_SHA" '.sha == $sha and .stage == "prod"' dist/deployment.json
           aws s3 cp dist/ "s3://$BUCKET/" --recursive --exclude index.html --exclude deployment.json \
             --cache-control 'public,max-age=300' --only-show-errors
           aws s3 cp dist/index.html "s3://$BUCKET/index.html" --content-type 'text/html; charset=utf-8' --cache-control no-cache
@@ -91,4 +126,5 @@ jobs:
           aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$invalidation"
           host=$(aws cloudfront get-distribution --id "$DISTRIBUTION" --query Distribution.DomainName --output text)
           curl -fsS "https://$host/" | cmp dist/index.html -
+          curl -fsS "https://$host/pdf/haki-malai-resume.pdf" | cmp dist/pdf/haki-malai-resume.pdf -
           curl -fsS "https://$host/deployment.json" | cmp dist/deployment.json -

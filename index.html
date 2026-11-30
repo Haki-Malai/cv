@@ -11,6 +11,21 @@
     [&_a:hover]:underline [&_a:focus-visible]:underline
     print:bg-white print:text-black print:[&_a]:underline print:[&_p]:[orphans:3] print:[&_p]:[widows:3]">
     <!--cv-resume-->
+    <script>
+      {
+        const facts = document.querySelectorAll("#fun-fact span");
+        let index = Math.floor(Math.random() * facts.length);
+        try {
+          const next = Number(sessionStorage.getItem("cv.nextFunFact") ?? index);
+          if (Number.isInteger(next) && next >= 0 && next < facts.length) index = next;
+          sessionStorage.setItem("cv.nextFunFact", String((index + 1) % facts.length));
+        } catch {
+          // A random fact still works when browser storage is unavailable.
+        }
+        facts[0].hidden = true;
+        facts[index].hidden = false;
+      }
+    </script>
     <!--cv-analytics-->
   </body>
 </html>

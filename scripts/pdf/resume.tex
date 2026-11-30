@@ -1,0 +1,51 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[protrusion=false,expansion=false]{microtype}
+% Native kerning can turn EDUCATION into "EDUCA TION" in plain-text extraction.
+\DisableLigatures{encoding = *}
+\usepackage[margin=0.6in]{geometry}
+\usepackage[hidelinks,pdflang=en-US]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\raggedbottom
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% Emit a real space at font changes where extractors cannot infer one from glue.
+\font\cvSpaceFont=ptmr8r at 10.95pt
+\newcommand{\cvSpace}{{\cvSpaceFont\char32}}
+\newcommand{\cvSeparator}{\cvSpace\kern0.25em\textbar\cvSpace\kern0.25em}
+
+\newcommand{\cvName}[1]{%
+  \hypersetup{pdftitle={#1 - Resume},pdfauthor={#1}}%
+  {\fontsize{23}{25}\selectfont\bfseries #1\par}\nobreak}
+\newcommand{\cvContact}[3]{%
+  \href{mailto:#1}{#1}\cvSeparator #2\cvSeparator
+  \href{https://#3}{#3}\par\nobreak\vskip 4pt\hrule}
+\newcommand{\cvSection}[1]{%
+  \par\addvspace{12pt}{\bfseries #1\par}\nobreak\vskip 3pt\hrule\nobreak\vskip 6pt}
+% Prefer a page turn between work history and qualifications when the rest won't fit.
+\newcommand{\cvEducation}[1]{\filbreak\cvSection{#1}}
+\newcommand{\cvEntry}[4]{%
+  \par\addvspace{10pt}{\large\bfseries #1}\cvSeparator #2\par\nobreak
+  {\itshape #3\ifx\relax#4\relax\else\cvSeparator #4\fi\par}\nobreak}
+\newcommand{\cvIntro}[1]{\par\addvspace{3pt}#1\par}
+\newcommand{\cvClient}[1]{\par\addvspace{8pt}{\bfseries #1\par}\nobreak}
+\newcommand{\cvBullet}[1]{%
+  \par\addvspace{3pt}\begingroup
+  \interlinepenalty=10000\leftskip=1.1em
+  \noindent\llap{\textbullet\cvSpace\kern0.25em}#1\par\endgroup}
+\newcommand{\cvSkill}[2]{\cvBullet{\textbf{#1}\cvSpace #2}}
+
+\begin{document}
+% RESUME CONTENT
+\end{document}

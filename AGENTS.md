@@ -8,12 +8,14 @@ Static personal CV for hakimalai.com, built with React 19, TypeScript, Tailwind 
 pnpm install --frozen-lockfile
 pnpm dev          # dev server (analytics omitted)
 pnpm typecheck    # tsc --noEmit; the only static check, there is no linter
+pnpm pdf:build    # generates public/pdf/haki-malai-resume.pdf using Docker
+pnpm pdf:check    # verifies the generated résumé using Poppler and Python's pypdf
 pnpm build        # production build to dist/
 pnpm check:site   # asserts on dist/; run after `pnpm build`
 pnpm preview      # serve dist/ locally
 ```
 
-There is no unit test suite. CI (`.github/workflows/ci-workflow.yml`) runs `typecheck`, `build`, and `check:site` in that order; run the same three before handing off.
+There is no unit test suite. CI (`.github/workflows/ci-workflow.yml`) runs `typecheck`, `pdf:build`, `pdf:check`, `build`, and `check:site` in that order.
 
 ## Architecture
 
@@ -34,7 +36,7 @@ Components therefore cannot use state, effects, or event handlers; anything inte
 - Icons are Font Awesome 5 SVGs used as CSS masks (`mask-[url(@fortawesome/...svg)]`), not the icon font.
 - Theme colors: `ink`, `paper`, `rule`.
 
-**`public/`** is copied to `dist/` at the same paths: portrait, favicon, and `/pdf/haki-malai-resume.pdf`. The PDF is maintained by hand and is not generated from the site.
+**`public/`** is copied to `dist/` at the same paths, including the portrait, favicon, and `/pdf/haki-malai-resume.pdf`. The PDF uses `src/data/resume.ts` and the LaTeX layout in `scripts/pdf/resume.tex`. Shared text is a string. An object with `web` and/or `pdf` selects wording for that output. Use the PDF commands above to regenerate it and verify the extracted text and layout.
 
 ## `check:site` invariants
 
@@ -48,6 +50,6 @@ Components therefore cannot use state, effects, or event handlers; anything inte
 
 ## Deployment
 
-CI triggers on the `main` branch: PRs build and check, and pushes to `main` upload `dist/` to S3 via GitHub OIDC, invalidate CloudFront, and verify the served `index.html` and `deployment.json`. The local default branch is currently `master`. Release and rollback steps live in the separate infra repo: https://github.com/Haki-Malai/infra/blob/main/docs/cv.md.
+PRs targeting `main` build and check the site and PDF. On `main`, CI commits the generated PDF when it changes, records the resulting revision in `deployment.json`, and publishes the checked site to S3 via GitHub OIDC. It invalidates CloudFront and verifies the served HTML, PDF, and deployment marker. Release and rollback steps live in the [infra repository](https://github.com/Haki-Malai/infra/blob/main/docs/cv.md).
 
 The layout is adapted from James Grant's Modern Resume Theme (MIT); keep the attribution comment in `resume.css` and the `LICENSE`.

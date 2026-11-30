@@ -113,6 +113,7 @@ export const resume = {
   title: "Software Developer",
   email: "hakimalai@outlook.com",
   phone: "(+30) 6955065511",
+  website: "https://hakimalai.com/",
   github: "https://github.com/Haki-Malai",
   repositoryLabel: "Repository",
   linkedin: "https://www.linkedin.com/in/haki-m",
@@ -131,8 +132,11 @@ export const resume = {
       name: "Exponential",
       url: "https://exponential.vc/",
       role: "Full Stack Developer",
-      tenure: "October 2025 – present",
-      summary: "Exponential is a venture capital firm that invests in early-stage startups. Its engineers work alongside the teams it backs to help them build their products. As a full-stack engineer, I’ve built cloud infrastructure and sign-in flows, developed interactive 3D design tools, and tested how reliably AI assistants handle real tasks. I also regularly advise teams on technical decisions and help them improve how they plan and coordinate their work, including on projects they implement independently.",
+      tenure: { start: { year: 2025, month: 10 } },
+      summary: {
+        web: "Exponential is a venture capital firm that invests in early-stage startups. Its engineers work alongside the teams it backs to help them build their products. As a full-stack engineer, I’ve built cloud infrastructure and sign-in flows, developed interactive 3D design tools, and tested how reliably AI assistants handle real tasks. I also regularly advise teams on technical decisions and help them improve how they plan and coordinate their work, including on projects they implement independently.",
+        pdf: "Build software with teams at Exponential’s portfolio companies and advise them on architecture, project planning, and delivery.",
+      },
       contributionsTitle: "Here are some of my contributions to these startups:",
       companies: [
         {
@@ -197,12 +201,23 @@ export const resume = {
         name: "Gaspar AI",
         role: "Full Stack Developer",
         location: "Athens, Greece",
-        tenure: "September 2024 – October 2025",
+        tenure: { start: { year: 2024, month: 9 }, end: { year: 2025, month: 10 } },
         accomplishments: [
-          "Built real-time chat with Django Channels and WebSockets so customers could talk to Gaspar’s bot directly on the website. Rebuilt the Angular frontend in React and TypeScript, with React Query caching and live updates.",
+          {
+            web: "Built real-time chat with Django Channels and WebSockets so customers could talk to Gaspar’s bot directly on the website. Rebuilt the Angular frontend in React and TypeScript, with React Query caching and live updates.",
+            pdf: "Extended the Angular app with Django Channels and WebSocket chat so customers could reach Gaspar’s bot directly from the website as well as through Slack and Microsoft Teams.",
+          },
+          { pdf: "Rebuilt the Angular frontend in React and TypeScript. Used composable hooks and context for shared state, and React Query for caching and live updates." },
           "Configured Kubernetes deployments across multiple subdomains so the team could roll out the new frontend gradually.",
-          "Built an in-house knowledge base backed by Amazon S3 and added password sign-in, account recovery, and first-time user flows alongside OAuth2.",
-          "Integrated ticketing, identity, email, and storage services. Built API clients and webhook handlers that accounted for pagination, retries, rate limits, and duplicate requests.",
+          {
+            web: "Built an in-house knowledge base backed by Amazon S3 and added password sign-in, account recovery, and first-time user flows alongside OAuth2.",
+            pdf: "Built an in-house knowledge base backed by Amazon S3 so teams could manage their own content and reduce their reliance on Confluence and Google Drive.",
+          },
+          { pdf: "Added password sign-in, account recovery, and first-time user flows alongside OAuth2." },
+          {
+            web: "Integrated ticketing, identity, email, and storage services. Built API clients and webhook handlers that accounted for pagination, retries, rate limits, and duplicate requests.",
+            pdf: "Integrated ticketing, identity, email, and storage services. Built API clients and webhook handlers with pagination, retries, rate limiting, and idempotency keys. Standardized data models and error handling across connectors.",
+          },
           "Handled on-call incidents across the web app, API, and background workers. Used Sentry and Grafana to diagnose failures, coordinated fixes or rollbacks, and verified recovery.",
         ],
       },
@@ -210,19 +225,30 @@ export const resume = {
         name: "Hakra LTD",
         role: "Full Stack Developer",
         location: "Remote",
-        tenure: "May 2022 – September 2024",
+        tenure: { start: { year: 2022, month: 5 }, end: { year: 2024, month: 9 } },
         accomplishments: [
           "Led the Coinseats frontend redesign. Internal analytics showed a 27% increase in organic traffic and a 14% increase in user engagement.",
-          "Led development of the Section Mapper MVP, which used natural language processing to match data across ticketing platforms. Refactored pricing algorithms and added features to the team’s manual pricing tool.",
-          "Launched TicketParser, a Flask and React application for matching tickets to events and synchronizing inventory. It reduced manual ticket parsing time by more than 90%.",
-          "Built email alerts for ticket availability and price changes with Node.js, Express, and MongoDB. Automated deployments to AWS ECS and S3 with GitHub Actions, shortening release times and supporting 99.9% uptime.",
+          {
+            web: "Led development of the Section Mapper MVP, which used natural language processing to match data across ticketing platforms. Refactored pricing algorithms and added features to the team’s manual pricing tool.",
+            pdf: "Led development of the Section Mapper MVP, which used natural language processing to match data across ticketing platforms.",
+          },
+          { pdf: "Refactored pricing algorithms, brought legacy Python code into line with PEP 8, and added features to the manual pricing tool." },
+          {
+            web: "Launched TicketParser, a Flask and React application for matching tickets to events and synchronizing inventory. It reduced manual ticket parsing time by more than 90%.",
+            pdf: "Launched TicketParser using Flask, React, and Docker to match tickets to events and synchronize inventory across providers. The application reduced manual ticket parsing time by more than 90%.",
+          },
+          {
+            web: "Built email alerts for ticket availability and price changes with Node.js, Express, and MongoDB. Automated deployments to AWS ECS and S3 with GitHub Actions, shortening release times and supporting 99.9% uptime.",
+            pdf: "Built email alerts for ticket availability and price changes with Node.js, Express, and MongoDB.",
+          },
+          { pdf: "Automated backend and frontend deployments to AWS ECS and S3 with GitHub Actions, shortening release times and supporting 99.9% uptime." },
         ],
       },
       {
         name: "Concise Technologies LTD",
         role: "Full Stack Developer",
         location: "Remote",
-        tenure: "April 2021 – May 2022",
+        tenure: { start: { year: 2021, month: 4 }, end: { year: 2022, month: 5 } },
         accomplishments: [
           "Built interactive scientific calculators in JavaScript, HTML, and CSS, and developed and maintained web applications and services with React, Node.js, and MongoDB.",
           "Prototyped a real-time chat application with React Native, Node.js, a NoSQL database, and WebSockets.",
@@ -235,12 +261,34 @@ export const resume = {
     institution: "Ionian University",
     degree: "BA in Informatics",
     year: 2024,
+    location: "Corfu, Greece",
     paragraphs: [
-      `For my thesis, I developed a web application using modern software libraries and examined methods to ensure its reliable operation throughout the Software Development Life Cycle (SDLC).
+      {
+        web: `For my thesis, I developed a web application using modern software libraries and examined methods to ensure its reliable operation throughout the Software Development Life Cycle (SDLC).
         I employed unit tests and Static Application Security Testing (SAST) to detect errors and vulnerabilities. The research presents a Python-based RESTful API application with HTML, CSS, JavaScript, and ReactJS. AWS and Terraform were used to provision and deploy the thesis environment.`,
-      "Graduation was extended due to commitments to professional projects and deeper exploration of advanced application techniques, strengthening both academic and professional growth.",
+        pdf: "Developed a Python REST API and React web application for my thesis. Used unit tests and static application security testing (SAST) throughout development, and deployed the application on AWS with Terraform.",
+      },
+      {
+        web: "Graduation was extended due to commitments to professional projects and deeper exploration of advanced application techniques, strengthening both academic and professional growth.",
+        pdf: "Completed the degree alongside professional software development work.",
+      },
     ],
   },
+  skills: [
+    { label: "Programming languages", details: "Python, JavaScript, TypeScript, Bash." },
+    { label: "Software design and testing", details: "Object-oriented programming (OOP), SOLID, DRY, test-driven development (TDD)." },
+    { label: "Backend development", details: "Flask, Django, FastAPI, Node.js, Express.js, gRPC." },
+    { label: "Frontend and mobile development", details: "HTML, CSS, JavaScript, React, Angular, Vue, Tailwind CSS, React Native." },
+    { label: "Version control", details: "Git, GitHub, GitLab, Bitbucket." },
+    { label: "Databases", details: "SQL Server, MariaDB, PostgreSQL, MongoDB, Redis, Cassandra, SQLAlchemy, database design and query optimization." },
+    { label: "Infrastructure and CI/CD", details: "Amazon Web Services (AWS), including ECS, S3, EC2, RDS, Lambda, IAM, and CodeDeploy. Kubernetes, Docker Compose, Terraform, Nginx, Heroku, GitHub Actions, serverless architecture." },
+    { label: "Data engineering and analysis", details: "ETL, Apache Airflow, Apache Kafka, NumPy, pandas, Matplotlib." },
+    { label: "Machine learning and NLP", details: "LLMs, OpenAI, scikit-learn, TensorFlow, PyTorch, data preprocessing, feature engineering, Amazon Rekognition." },
+    { label: "Security", details: "Secure coding practices, SSL/TLS, OWASP guidelines, static application security testing." },
+    { label: "DevOps and monitoring", details: "Grafana, Sentry, infrastructure monitoring, logging, alerting." },
+    { label: "Other technologies and tools", details: "Elasticsearch, OpenAPI, OAuth2, Firebase, Scrum, Jira, Confluence." },
+    { label: "Languages", details: "English (fluent), Greek (native), Albanian (fluent), German (elementary)." },
+  ],
   projects,
   hobbiesIntro: "Some of my hobbies and interests include:",
   hobbies: [
@@ -255,4 +303,16 @@ export const resume = {
     "🏍️ Motorbikes",
   ],
   references: "References on request",
+  funFacts: [
+    "I was born and raised in Greece, and both my parents are Albanian.",
+    "I can name at least 70% of the kings who sat on the Iron Throne of Westeros.",
+    "I speak three languages fluently, and I make time to study Spanish on my own.",
+    "I watched Mr. Robot while I was deciding what to study, and it’s a big part of why I chose computer science.",
+    "I have a QR code tattoo.",
+    "I ride a Yamaha MT-07. 🏍️",
+    "I drew much of the artwork for my early browser games myself.",
+    "My version of Pac-Man grew into a multiplayer game called PACKETLOSS.",
+    "I practice martial arts and meditate.",
+    "I unwind with a game of chess or a fantasy novel.",
+  ],
 };

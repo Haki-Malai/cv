@@ -1,6 +1,6 @@
 import { resume } from "./data/resume.ts";
 
-const canonicalUrl = "https://hakimalai.com/";
+const canonicalUrl = resume.website;
 
 export default function Metadata() {
   const description = resume.about.split("\n")[0].trim();

@@ -16,7 +16,7 @@ Pull requests are the best way to propose changes to the codebase (we use [Githu
 1. Fork the repo and create your branch from `main`.
 2. Edit `src/data/resume.ts` for changes to the CV content.
 3. If you've changed APIs, update the documentation.
-4. Run `pnpm typecheck`, `pnpm build`, and `pnpm check:site`.
+4. Run `pnpm typecheck`, `pnpm pdf:build`, `pnpm pdf:check`, `pnpm build`, and `pnpm check:site`. The [README](README.md#downloadable-résumé) lists the PDF prerequisites. CI also generates the PDF for review and commits it after merge when it changes.
 5. Issue that pull request!
 
 ## Any contributions you make will be under the MIT Software License
